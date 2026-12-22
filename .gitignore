@@ -1,0 +1,54 @@
+# Entornos virtuales y cache de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Datos generados por la aplicacion (privados por defecto)
+.cache/
+datos/
+grabaciones.json
+ajustes.json
+plantillas.json
+dispositivos.json
+sesiones/
+reportes/
+marca/
+cache/
+ventana_*/
+*.log
+*.log.*
+*.tmp
+
+# Modelos grandes: se descargan con setup.bat o desde la propia app
+modelos/**/*.bin
+modelos/**/*.safetensors
+modelos/**/.completo
+
+# Videos, audios y archivos de prueba
+*.mp4
+*.ts
+*.m4a
+*.wav
+*.mov
+*.mkv
+*.webm
+*.zip
+sample/
+samples/
+examples/media/
+
+# Resultados de benchmarks y scripts de desarrollo
+scripts/bench_*.json
+scripts/comp_*.json
+scripts/diag_render_*.json
+scripts/trace_*.json
+scripts/*_datos/
+scripts/*.bak*
+*.bak*
+*.lnk
