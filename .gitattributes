@@ -1,0 +1,20 @@
+* text=auto
+
+*.bat text eol=crlf
+*.py  text eol=lf
+*.md  text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.js  text eol=lf
+*.css text eol=lf
+*.cs  text eol=crlf
+
+*.png binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.onnx binary
+*.data binary
+*.exe binary
+*.bin binary
