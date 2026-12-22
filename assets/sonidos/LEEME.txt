@@ -1,0 +1,10 @@
+Detector de sonidos de Clipsito
+
+Modelo: YAMNet (Google), clasificador de 521 sonidos entrenado con AudioSet.
+  Original: https://github.com/tensorflow/models/tree/master/research/audioset/yamnet (Apache 2.0)
+Versión ONNX: Qualcomm AI Hub, qai-hub-models v0.66.0, precisión float (licencia MIT)
+  https://huggingface.co/qualcomm/YamNet
+  Descarga: yamnet-onnx-float.zip, sha256 cf08212c3b9c03160d3c343a5cf99dd53edcb3176b49b6dd330d7d0480abd309
+
+Entrada: espectrograma log-mel de 96×64 (0,96 s); la app lo calcula igual que YAMNet (detect_sounds en app.py).
+Comprobado el 2026-11-08: mismas probabilidades que el YAMNet original con el preprocesado de Google (correlación 1,000).
