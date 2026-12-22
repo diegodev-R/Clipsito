@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clipsito">
+<title>Clipsito</title>
+<link rel="manifest" href="/m/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/m/icon.png">
+<link rel="apple-touch-icon" href="/m/icon.png">
+<script>window.NX_LANG={{ ui_lang|tojson }};window.NX_DICT={{ ui_dict|tojson }};</script>
+<script src="/m/i18n.js"></script>
+{% raw %}
+<style>
+:root{
+  --bg:#0b0b0e; --panel:#141418; --panel2:#1b1b21; --panel3:#25252c;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --text:#f4f1ee; --muted:#9b9ba6; --dim:#62626d;
+  --accent:#E8475A; --accent2:#F2855A; --ok:#5BD07A; --warn:#f0b44c;
+  --grad:linear-gradient(160deg,#F2855A 0%,#E8475A 100%);
+  --r:18px; --nav:64px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+  padding:calc(var(--safe-t) + 0px) 0 calc(var(--nav) + var(--safe-b) + 16px);min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 16px 12px;
+  background:rgba(11,11,14,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--grad);display:grid;place-items:center;flex:none}
+.top h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.top .conn{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.rec{background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1.2s infinite}
+.dot.bad{background:var(--warn)}
+@keyframes blink{50%{opacity:.35}}
+main{padding:16px}
+.view{display:none}.view.on{display:block}
+/* jerarquía: 1) héroe con el estado, 2) tarjetas de sección, 3) filas y textos secundarios */
+.hero{border-radius:var(--r);padding:20px;background:linear-gradient(160deg,rgba(242,133,90,.16),rgba(232,71,90,.08) 60%,transparent),var(--panel);
+  border:1px solid var(--line2);margin-bottom:14px}
+.hero .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:7px}
+.hero .big{font-size:30px;font-weight:800;letter-spacing:-.6px;margin:6px 0 2px;line-height:1.15}
+.hero .sub{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.stat{background:rgba(255,255,255,.04);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:20px;font-weight:800}
+.stat span{font-size:11.5px;color:var(--muted)}
+h2{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:22px 4px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.t1{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3{font-size:12px;color:var(--dim)}
+.plat{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;flex:none;color:#fff}
+.plat.youtube{background:#FF0033}.plat.twitch{background:#9146FF}.plat.kick{background:#53FC18;color:#0b0b0e}.plat.local{background:var(--panel3)}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);padding:0 16px;font-weight:650;font-size:14.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:var(--text)}
+.btn.pri{background:var(--grad);border:0;color:#fff;box-shadow:0 6px 18px rgba(232,71,90,.3)}
+.btn.wide{width:100%}
+.btn.flex{flex:1}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--accent);border-color:rgba(232,71,90,.4)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;padding:0}
+.clip .th{aspect-ratio:9/16;background:var(--panel2) center/cover no-repeat;position:relative}
+.clip .th .st{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:rgba(0,0,0,.6)}
+.clip .th .du{position:absolute;right:8px;bottom:8px;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:rgba(0,0,0,.6)}
+.clip .meta{padding:9px 10px 11px}
+.empty{text-align:center;color:var(--muted);padding:40px 16px}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.act{display:flex;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:0}
+.act .ic{width:34px;height:34px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;flex:none;font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);
+  height:calc(var(--nav) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(14,14,18,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--text)}
+nav button.on svg{color:var(--accent)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--panel);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);
+  padding:10px 16px calc(18px + var(--safe-b));max-height:92vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease}
+.sheet.on{transform:none}.sheet-bg.on{display:block}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--panel3);margin:0 auto 12px}
+.sheet h3{margin:0 0 4px;font-size:20px;font-weight:800}
+.sheet video{width:100%;max-height:60vh;border-radius:14px;background:#000;display:block;margin:10px 0}
+.field{width:100%;height:50px;border-radius:13px;border:1px solid var(--line2);background:var(--panel2);padding:0 14px;font-size:16px;outline:none}
+.field:focus{border-color:rgba(232,71,90,.6)}
+label.l{display:block;font-size:13px;color:var(--muted);margin:14px 2px 6px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + var(--safe-b) + 12px);z-index:40;background:var(--panel3);border:1px solid var(--line2);
+  border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.pair{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 20px calc(28px + var(--safe-b))}
+.pair .mark{width:56px;height:56px;border-radius:16px;margin-bottom:22px}
+.pair h1{font-size:28px;font-weight:800;letter-spacing:-.5px;margin:0 0 8px}
+.pair p{color:var(--muted);margin:0 0 6px}
+.perm{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.perm:last-child{border-bottom:0}
+.perm .yes{margin-left:auto;font-size:13px;font-weight:700}
+.ok-t{color:var(--ok)}.no-t{color:var(--dim)}
+.hide{display:none!important}
+</style>
+{% endraw %}
+</head>
+<body>
+<!-- Emparejar: lo primero que ve un móvil nuevo -->
+<section class="pair hide" id="pairView">
+  <div class="mark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 4v16M18 4v16M6 4l12 16"/></svg></div>
+  <h1>Vincular este móvil</h1>
+  <p>En el ordenador abre Clipsito → Cuenta y ayuda → Controlar desde el móvil, y escanea el código QR con la cámara.</p>
+  <p class="t3">El móvil y el ordenador tienen que estar en la misma red Wi-Fi.</p>
+  <label class="l" for="pairCode">Código</label>
+  <input class="field" id="pairCode" autocomplete="one-time-code" autocapitalize="characters" maxlength="10" placeholder="ABCD2345" translate="no">
+  <label class="l" for="pairName">Nombre de este dispositivo</label>
+  <input class="field" id="pairName" maxlength="40">
+  <button class="btn pri wide" style="margin-top:18px;height:52px" id="pairBtn">Vincular</button>
+</section>
+
+<div id="appView" class="hide">
+  <div class="top">
+    <div class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 4v16M18 4v16M6 4l12 16"/></svg></div>
+    <h1 id="title">Inicio</h1>
+    <div class="conn"><span class="dot" id="connDot"></span><span id="connTxt">Conectando…</span></div>
+  </div>
+  <main>
+    <section class="view on" data-v="home">
+      <div class="hero">
+        <div class="k"><span class="dot" id="heroDot"></span><span id="heroK">Estado</span></div>
+        <div class="big" id="heroBig">—</div>
+        <div class="sub" id="heroSub"></div>
+        <div class="stats">
+          <div class="stat"><b id="stClips">—</b><span>Cortes hoy</span></div>
+          <div class="stat"><b id="stQueue">—</b><span>En cola</span></div>
+          <div class="stat"><b id="stFree">—</b><span>Libre</span></div>
+        </div>
+        <button class="btn pri wide needs-ctl" style="margin-top:16px;height:50px" onclick="openNew()">＋ Nuevo directo</button>
+      </div>
+      <h2>Últimos cortes</h2>
+      <div class="grid" id="homeClips"></div>
+    </section>
+    <section class="view" data-v="live"><div id="liveList"></div></section>
+    <section class="view" data-v="clips"><div class="grid" id="clipGrid"></div></section>
+    <section class="view" data-v="act"><div class="card" id="actList"></div></section>
+    <section class="view" data-v="set">
+      <div class="card">
+        <div class="t3">Este dispositivo</div>
+        <div class="t1" id="devName" translate="no"></div>
+        <div class="t2" id="devSince"></div>
+      </div>
+      <h2>Permisos</h2>
+      <div class="card" id="permList"></div>
+      <p class="t3" style="margin:0 4px 14px">Los permisos se cambian en el ordenador: Cuenta y ayuda → Controlar desde el móvil.</p>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="t2">Versión de Clipsito</div></div><b id="appVer" translate="no"></b></div>
+      </div>
+      <button class="btn danger wide" style="margin-top:8px" onclick="unlink()">Desvincular este móvil</button>
+    </section>
+  </main>
+  <nav id="nav">
+    <button class="on" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+    <button data-v="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg>Directos</button>
+    <button data-v="clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 9.5v5l4-2.5z"/></svg>Clips</button>
+    <button data-v="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Actividad</button>
+    <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+  </nav>
+</div>
+
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+{% raw %}
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+if(!window.T) window.T = s => s;  // (i18n.js deja window.T para traducir textos sueltos)
+let ME = null, SESS = [], DETAIL = {}, view = 'home', alive = true, failN = 0;
+const TITLES = {home:'Inicio', live:'Directos', clips:'Clips', act:'Actividad', set:'Ajustes'};
+const PLAT = {youtube:'YouTube', twitch:'Twitch', kick:'Kick', local:'Archivo'};
+const can = p => !!(ME && ME.device.perms.includes(p));
+
+async function api(path, opt = {}){
+  const o = {method: opt.method || 'GET', credentials: 'same-origin', headers: {}};
+  if(o.method !== 'GET'){ o.headers['X-Clipsito-M'] = '1'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opt.body || {}); }
+  const r = await fetch(path, o);
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if(r.status === 401 && path !== '/m/api/pair'){ showPair(); throw new Error('sin emparejar'); }
+  if(!r.ok) throw new Error((j && j.error) || ('Error ' + r.status));
+  return j;
+}
+const x = (p, o) => api('/m/x' + p, o);
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+function ago(ts){
+  const s = Math.max(0, Date.now()/1000 - ts);
+  if(s < 60) return 'ahora';
+  if(s < 3600) return `hace ${Math.round(s/60)} min`;
+  if(s < 86400) return `hace ${Math.round(s/3600)} h`;
+  return new Date(ts*1000).toLocaleDateString();
+}
+const dur = s => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const gb = b => b >= 1e9 ? `${(b/1e9).toFixed(b >= 1e11 ? 0 : 1)} GB` : `${Math.round(b/1e6)} MB`;
+
+/* ---------- Emparejar ---------- */
+function showPair(){
+  $('#appView').classList.add('hide'); $('#pairView').classList.remove('hide');
+  const m = location.hash.match(/c=([A-Za-z0-9]+)/);
+  if(m) $('#pairCode').value = m[1].toUpperCase();
+  if(!$('#pairName').value){
+    const ua = navigator.userAgent;
+    $('#pairName').value = /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android' : 'Tablet Android') : T('Móvil');
+  }
+}
+$('#pairBtn').onclick = async () => {
+  const b = $('#pairBtn'); b.disabled = true;
+  try{
+    await api('/m/api/pair', {method:'POST', body:{code: $('#pairCode').value, name: $('#pairName').value}});
+    history.replaceState(null, '', '/m/');
+    await boot();
+  }catch(e){ toast(T(e.message)); }
+  b.disabled = false;
+};
+
+/* ---------- Navegación ---------- */
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.v));
+function go(v){
+  view = v;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.dataset.v === v));
+  $('#title').textContent = TITLES[v];
+  scrollTo(0, 0); render();
+}
+
+/* ---------- Datos ---------- */
+async function refresh(){
+  try{
+    SESS = await x('/api/sessions');
+    // detalle (con los cortes) de los directos más recientes
+    const recent = SESS.slice(0, 6);
+    const det = await Promise.all(recent.map(s => (s.running || !DETAIL[s.id] || DETAIL[s.id]._n !== s.clips_count || DETAIL[s.id].status !== s.status)
+      ? x('/api/sessions/' + s.id).then(d => (d._n = s.clips_count, d)).catch(() => DETAIL[s.id])
+      : Promise.resolve(DETAIL[s.id])));
+    DETAIL = {}; recent.forEach((s, i) => { if(det[i]) DETAIL[s.id] = det[i]; });
+    if(!window._st || Date.now() - window._stT > 30000){
+      window._stT = Date.now();
+      x('/api/storage').then(v => { window._st = v; render(); }).catch(() => {});
+      x('/api/health').then(v => { window._hl = v; render(); }).catch(() => {});
+    }
+    failN = 0; setConn(true);
+  }catch(e){ if(e.message !== 'sin emparejar'){ failN++; if(failN > 1) setConn(false); } }
+  render();
+}
+function setConn(ok){
+  $('#connDot').className = 'dot ' + (ok ? 'ok' : 'bad');
+  $('#connTxt').textContent = ok ? T('Conectado') : T('Sin conexión con el ordenador');
+}
+function allClips(){
+  const out = [];
+  for(const d of Object.values(DETAIL)) for(const c of (d.clips || [])) out.push({...c, _s: d});
+  return out.sort((a, b) => (b.created || 0) - (a.created || 0));
+}
+const STATE = {listo:'Listo', error:'Error', esperando:'En cola'};
+function clipCard(c){
+  const ok = c.state === 'listo' && c.file;
+  const th = c.thumb ? `style="background-image:url('/m/x/media/${esc(c._s.id)}/${esc(c.thumb)}?v=${c.rev||0}')"` : '';
+  const st = ok ? '' : `<span class="st">${esc(T(STATE[c.state] || 'Preparando…'))}</span>`;
+  return `<button class="clip" onclick="openClip('${esc(c._s.id)}','${esc(c.id)}')"><div class="th" ${th}>${st}<span class="du">${dur(c.dur || 0)}</span></div>
+    <div class="meta"><div class="t1" translate="no" style="font-size:14px">${esc(c.name || c.id)}</div><div class="t3" translate="no">${esc(c._s.channel || c._s.title || '')}</div></div></button>`;
+}
+const emptyBox = (a, b) => `<div class="empty"><b>${esc(T(a))}</b>${esc(T(b))}</div>`;
+
+/* ---------- Pintar ---------- */
+function render(){
+  if(!ME) return;
+  document.querySelectorAll('.needs-ctl').forEach(e => e.classList.toggle('hide', !can('controlar')));
+  const rec = SESS.filter(s => s.running);
+  const clips = allClips();
+  if(view === 'home'){
+    $('#heroDot').className = 'dot ' + (rec.length ? 'rec' : 'ok');
+    $('#heroK').textContent = rec.length ? T('En directo') : T('En espera');
+    $('#heroBig').textContent = rec.length ? (rec.length === 1 ? T('Grabando 1 directo') : T('Grabando {} directos').replace('{}', rec.length)) : T('Nada grabando');
+    $('#heroSub').innerHTML = rec.length ? `<span translate="no">${esc(rec.map(s => s.channel || s.title).join(' · '))}</span>` : esc(T('Empieza un directo desde aquí o desde el ordenador.'));
+    const day = new Date(); day.setHours(0,0,0,0);
+    $('#stClips').textContent = clips.filter(c => (c.created || 0) * 1000 >= day.getTime()).length;
+    $('#stQueue').textContent = window._hl ? window._hl.queue : '—';
+    $('#stFree').textContent = window._st ? gb(window._st.free) : '—';
+    $('#homeClips').innerHTML = clips.slice(0, 4).map(clipCard).join('') || `<div style="grid-column:1/-1">${emptyBox('Aún no hay cortes', 'Aparecerán aquí en cuanto se hagan.')}</div>`;
+  }
+  if(view === 'live'){
+    $('#liveList').innerHTML = SESS.map(s => {
+      const pl = s.local ? 'local' : s.platform;
+      const btn = !can('controlar') ? '' : s.running
+        ? `<div class="btns"><button class="btn pri flex" onclick="cutNow('${s.id}',this)">✂ Cortar ahora</button><button class="btn flex" onclick="stopS('${s.id}',this)">Parar</button></div>`
+        : (!s.local ? `<div class="btns"><button class="btn flex" onclick="resumeS('${s.id}',this)">Reanudar</button></div>` : '');
+      return `<div class="card"><div class="row"><span class="plat ${esc(pl)}">${esc(T(PLAT[pl] || pl || ''))}</span>
+        <div class="grow"><div class="t1" translate="no">${esc(s.channel || s.title)}</div><div class="t2" translate="no">${esc(s.title || '')}</div></div>
+        ${s.running ? '<span class="dot rec"></span>' : ''}</div>
+        <div class="t3" style="margin-top:8px">${esc(T(s.running ? 'Grabando' : 'Parado'))} · ${s.clips_count} ${esc(T('cortes'))} · ${esc(ago(s.created))}${s.error ? ` · <span style="color:var(--warn)">${esc(s.error)}</span>` : ''}</div>${btn}</div>`;
+    }).join('') || emptyBox('No hay directos', 'Empieza uno desde Inicio.');
+  }
+  if(view === 'clips') $('#clipGrid').innerHTML = clips.map(clipCard).join('') || `<div style="grid-column:1/-1">${emptyBox('Aún no hay cortes', 'Aparecerán aquí en cuanto se hagan.')}</div>`;
+  if(view === 'act'){
+    const ev = [];
+    for(const c of clips) ev.push({t: c.created, ic: c.state === 'error' ? '⚠️' : '✂️', a: c.name || c.id, b: `${c._s.channel || c._s.title || ''} · ${T(STATE[c.state] || 'Preparando…')}`});
+    for(const s of SESS){ ev.push({t: s.created, ic: '🔴', a: s.channel || s.title, b: T('Directo empezado')}); if(s.error) ev.push({t: s.created, ic: '⚠️', a: s.channel || s.title, b: s.error}); }
+    ev.sort((a, b) => (b.t || 0) - (a.t || 0));
+    $('#actList').innerHTML = ev.slice(0, 60).map(e => `<div class="act"><div class="ic">${e.ic}</div><div class="grow"><div class="t1" style="font-size:14.5px" translate="no">${esc(e.a)}</div><div class="t2">${esc(e.b)}</div></div><div class="t3">${esc(ago(e.t || 0))}</div></div>`).join('') || emptyBox('Sin actividad', 'Aquí verás los directos y los cortes nuevos.');
+  }
+  if(view === 'set'){
+    $('#devName').textContent = ME.device.name;
+    $('#devSince').textContent = T('Vinculado') + ' ' + ago(ME.device.created);
+    $('#appVer').textContent = ME.version;
+    const P = [['ver','Ver directos y cortes'],['controlar','Empezar, parar y cortar'],['publicar','Subir a YouTube y TikTok']];
+    $('#permList').innerHTML = P.map(([k, l]) => `<div class="perm"><span>${esc(T(l))}</span><span class="yes ${can(k) ? 'ok-t' : 'no-t'}">${esc(T(can(k) ? 'Sí' : 'No'))}</span></div>`).join('');
+  }
+}
+
+/* ---------- Acciones ---------- */
+async function act(btn, fn, okMsg){
+  if(btn) btn.disabled = true;
+  try{ await fn(); if(okMsg) toast(T(okMsg)); await refresh(); }catch(e){ toast(T(e.message)); }
+  if(btn) btn.disabled = false;
+}
+const cutNow = (id, b) => act(b, () => x(`/api/sessions/${id}/clip`, {method:'POST', body:{}}), 'Corte en camino ✂');
+const stopS = (id, b) => { if(confirm(T('¿Parar la grabación de este directo?'))) act(b, () => x(`/api/sessions/${id}/stop`, {method:'POST'}), 'Grabación parada'); };
+const resumeS = (id, b) => act(b, () => x(`/api/sessions/${id}/resume`, {method:'POST'}), 'Grabación reanudada');
+
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').classList.add('on'); $('#sheetBg').classList.add('on'); }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#sheetBg').classList.remove('on'); const v = $('#sheetBody video'); if(v) v.pause(); }
+
+function openNew(){
+  openSheet(`<h3>${esc(T('Nuevo directo'))}</h3><p class="t2" style="white-space:normal">${esc(T('Pega el enlace de un directo de YouTube, Twitch o Kick. El ordenador empieza a grabarlo y a sacar cortes.'))}</p>
+    <input class="field" id="newUrl" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="twitch.tv/canal" style="margin-top:12px">
+    <button class="btn pri wide" style="margin-top:12px;height:50px" id="newGo">${esc(T('Empezar a grabar'))}</button>`);
+  $('#newGo').onclick = () => act($('#newGo'), async () => { await x('/api/sessions', {method:'POST', body:{url: $('#newUrl').value}}); closeSheet(); go('live'); }, 'Grabación empezada');
+  setTimeout(() => $('#newUrl').focus(), 250);
+}
+
+function openClip(sid, cid){
+  const d = DETAIL[sid]; const c = d && (d.clips || []).find(c => c.id === cid);
+  if(!c) return;
+  const ok = c.state === 'listo' && c.file;
+  const src = ok ? `/m/x/media/${esc(sid)}/${esc(c.file)}?v=${c.rev||0}` : '';
+  const yt = c.yt || {}, tt = c.tt || {};
+  let pub = '';
+  if(ok && can('publicar')){
+    if(ME.yt) pub += yt.state === 'subido' ? `<span class="btn flex ghost">✓ YouTube</span>` : `<button class="btn flex" ${yt.state === 'subiendo' ? 'disabled' : ''} onclick="act(this,()=>x('/api/sessions/${sid}/clips/${cid}/youtube',{method:'POST'}),'Subiendo a YouTube…')">${esc(T(yt.state === 'subiendo' ? 'Subiendo…' : 'Subir a YouTube'))}</button>`;
+    if(ME.tt) pub += ['bandeja','publicado','procesando'].includes(tt.state) ? `<span class="btn flex ghost">✓ TikTok</span>` : `<button class="btn flex" ${tt.state === 'subiendo' ? 'disabled' : ''} onclick="act(this,()=>x('/api/sessions/${sid}/clips/${cid}/tiktok',{method:'POST'}),'Enviando a TikTok…')">${esc(T(tt.state === 'subiendo' ? 'Enviando…' : 'Enviar a TikTok'))}</button>`;
+  }
+  const retry = c.state === 'error' && can('controlar') ? `<button class="btn pri wide" onclick="act(this,()=>x('/api/sessions/${sid}/clips/${cid}/retry',{method:'POST'}),'Reintentando…');closeSheet()">${esc(T('Reintentar'))}</button>` : '';
+  const title = c.copy && c.copy.titulo ? c.copy.titulo : '';
+  openSheet(`<h3 translate="no">${esc(c.name || c.id)}</h3><div class="t2" translate="no">${esc(d.channel || d.title || '')} · ${dur(c.dur || 0)}</div>
+    ${title ? `<div style="margin-top:8px;font-weight:600" translate="no">${esc(title)}</div>` : ''}
+    ${ok ? `<video src="${src}" ${c.thumb ? `poster="/m/x/media/${esc(sid)}/${esc(c.thumb)}"` : ''} controls playsinline preload="metadata"></video>`
+         : `<div class="empty"><b>${esc(T(STATE[c.state] || 'Preparando…'))}</b>${esc(c.error || '')}</div>`}
+    ${ok ? `<a class="btn pri wide" href="${src}&dl=1" download="${esc(c.file)}">${esc(T('Descargar'))}</a>` : ''}
+    ${pub ? `<div class="btns">${pub}</div>` : ''}${retry}`);
+}
+
+async function unlink(){
+  if(!confirm(T('¿Desvincular este móvil? Tendrás que volver a escanear el QR para usarlo.'))) return;
+  try{ await api('/m/api/logout', {method:'POST'}); }catch(e){}
+  ME = null; showPair();
+}
+
+/* ---------- Arranque ---------- */
+async function boot(){
+  try{ ME = await api('/m/api/me'); }catch(e){ return; }
+  $('#pairView').classList.add('hide'); $('#appView').classList.remove('hide');
+  render(); await refresh();
+}
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/m/sw.js', {scope: '/m/'}).catch(() => {});
+document.addEventListener('visibilitychange', () => { if(!document.hidden && ME) refresh(); });
+setInterval(() => { if(ME && !document.hidden) refresh(); }, 4000);
+if(/c=/.test(location.hash)) showPair(); else boot();
+</script>
+{% endraw %}
+</body>
+</html>
