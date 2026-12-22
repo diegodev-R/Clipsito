@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipsito</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 700px at 50% 0%, #1b1d24 0%, #0d0e11 55%, #0a0b0e 100%);
+    color: #eceef2;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .caja { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 32px; text-align: center; }
+  .logo { font-weight: 800; font-size: clamp(30px, 5vw, 46px); letter-spacing: -0.6px; }
+  .logo span { color: #ff3b47; }
+  .aro {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, .12);
+    border-top-color: #ff3b47;
+    animation: girar 1s linear infinite;
+  }
+  .texto { color: #8b91a0; font-size: 15px; min-height: 22px; }
+  .pista { color: #5d6270; font-size: 13px; max-width: 420px; line-height: 1.45; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .aro { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+  <div class="caja">
+    <div class="logo">Clip<span>sito</span></div>
+    <div class="aro" aria-hidden="true"></div>
+    <div class="texto" id="texto">Preparando la app…</div>
+    <div class="pista" id="pista"></div>
+  </div>
+  <script>
+    var intentos = 0;
+    var texto = document.getElementById('texto');
+    var pista = document.getElementById('pista');
+    function esperar() {
+      var img = new Image();
+      img.onload = function () { location.replace('http://127.0.0.1:5077/?app=1'); };
+      img.onerror = function () {
+        intentos += 1;
+        if (intentos === 12) {
+          texto.textContent = 'Sigue arrancando…';
+          pista.textContent = 'La primera vez puede tardar hasta un minuto mientras se preparan los modelos de voz.';
+        }
+        if (intentos === 45) {
+          texto.textContent = 'No se pudo conectar con el servidor';
+          pista.textContent = 'Cierra esta ventana y vuelve a abrir Clipsito.';
+          return;
+        }
+        setTimeout(esperar, 800);
+      };
+      img.src = 'http://127.0.0.1:5077/static/icon.png?' + Date.now();
+    }
+    esperar();
+  </script>
+</body>
+</html>
